@@ -10,12 +10,12 @@ export const INITIAL_PRODUCTS = [
     id: "prod-terracotta-mug",
     name: "Terracotta Artisan Glazed Coffee Mug",
     category: "Ceramics",
-    description: "Wheel-thrown rustic terracotta mug with natural mineral glaze finish. Fired with wood bark in an open pit kiln.",
+    description: "Wheel-thrown rustic terracotta earthenware mug with natural mineral finish. Hand-shaped from river clay and pit-kiln fired.",
     price: 34.00,
     wholesalePrice: 20.00,
     stock: 14,
     lowStockThreshold: 5,
-    imageUrl: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/terracotta-mug.jpg",
     tags: ["wheel-thrown", "terracotta", "mineral glaze", "lead-free"],
     craftMeta: "Kiln Room C • Cone 10 Reduction fired • Natural river clay",
     status: "IN_STOCK",
@@ -31,7 +31,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 31.00,
     stock: 4,
     lowStockThreshold: 5,
-    imageUrl: "https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/seagrass-basket.jpg",
     tags: ["eco-friendly", "seagrass", "handwoven", "natural dyes"],
     craftMeta: "Artisan Guild 4 • 18 hours hand-braiding • Sun-cured",
     status: "LOW_STOCK",
@@ -47,7 +47,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 48.00,
     stock: 9,
     lowStockThreshold: 4,
-    imageUrl: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/indigo-blockprint.jpg",
     tags: ["indigo", "woodblock", "kashmiri flora", "organic cotton"],
     craftMeta: "Vat #12 Fermentation • Pure Indigofera tinctoria dye",
     status: "IN_STOCK",
@@ -63,7 +63,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 125.00,
     stock: 2,
     lowStockThreshold: 3,
-    imageUrl: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/chanderi-saree.jpg",
     tags: ["handloom", "chanderi silk", "real zari", "heritage weave"],
     craftMeta: "Loom Shed 7 • 120 reed count • 42 days slow weaving",
     status: "LOW_STOCK",
@@ -79,7 +79,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 38.00,
     stock: 0,
     lowStockThreshold: 3,
-    imageUrl: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/carved-teak-tray.jpg",
     tags: ["salvaged teak", "jaali carving", "food safe", "walnut oil"],
     craftMeta: "Woodshop Saharanpur • Single block seasoned timber",
     status: "OUT_OF_STOCK",
@@ -95,7 +95,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 62.00,
     stock: 7,
     lowStockThreshold: 4,
-    imageUrl: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/images/brass-pitcher.jpg",
     tags: ["hammered brass", "kalai tin-lined", "thathera guild", "ayurvedic"],
     craftMeta: "Thathera Guild UNESCO • Hand-beaten 1,200 hammer strikes",
     status: "IN_STOCK",
@@ -116,27 +116,27 @@ export const CATEGORIES = [
 
 export const SAMPLE_IMAGES = [
   {
-    label: "Ceramics / Mug",
-    url: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80"
+    label: "Terracotta Mug",
+    url: "/images/terracotta-mug.jpg"
   },
   {
     label: "Woven Basket",
-    url: "https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=800&q=80"
+    url: "/images/seagrass-basket.jpg"
   },
   {
-    label: "Textile / Indigo",
-    url: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80"
+    label: "Indigo Block Print",
+    url: "/images/indigo-blockprint.jpg"
   },
   {
-    label: "Silk Handloom",
-    url: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=80"
+    label: "Silk Handloom Saree",
+    url: "/images/chanderi-saree.jpg"
   },
   {
-    label: "Carved Wood",
-    url: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80"
+    label: "Carved Teak Platter",
+    url: "/images/carved-teak-tray.jpg"
   },
   {
-    label: "Hammered Metal",
-    url: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80"
+    label: "Hammered Brass Pitcher",
+    url: "/images/brass-pitcher.jpg"
   }
 ];

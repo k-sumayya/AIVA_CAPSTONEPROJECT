@@ -24,12 +24,7 @@ export default function ProductCard({
   const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUpdatingStock, setIsUpdatingStock] = useState(false);
-  const [imageSrc, setImageSrc] = useState(product.imageUrl);
   const menuRef = useRef(null);
-
-  useEffect(() => {
-    setImageSrc(product.imageUrl);
-  }, [product.imageUrl]);
 
   // Close dropdown menu when clicking outside
   useEffect(() => {
@@ -88,12 +83,13 @@ export default function ProductCard({
         {/* Product Image (4:3 aspect ratio) with Overlays */}
         <div className="relative aspect-[4/3] w-full bg-artisan-surface overflow-hidden">
           <img
-            src={imageSrc}
+            src={product.imageUrl}
             alt={product.name}
             loading="lazy"
-            onError={() => {
-              // Graceful fallback to verified artisan ceramics if a remote image fails
-              setImageSrc("https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80");
+            onError={(e) => {
+              // Fallback to local artisan craft image if URL fails
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/images/terracotta-mug.jpg';
             }}
             className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
           />

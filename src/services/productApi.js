@@ -7,19 +7,13 @@
 
 import { INITIAL_PRODUCTS } from '../data/mockProducts';
 
-const STORAGE_KEY = 'aiva_artisan_products_v2';
+// Increment version to guarantee fresh images override stale localStorage
+const STORAGE_KEY = 'aiva_artisan_products_v3';
 const USE_MOCK = import.meta.env.VITE_USE_REAL_API !== 'true';
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
-// Map of legacy broken URLs to verified working URLs for auto-healing
-const HEAL_URLS = {
-  'https://images.unsplash.com/photo-1595079672139-5470805086ae?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1584285418504-00ec1ec4b961?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
-};
-
 /**
- * Initialize mock storage in localStorage if not present or healed
+ * Initialize mock storage in localStorage if not present
  */
 function getStoredProducts() {
   try {
@@ -28,24 +22,19 @@ function getStoredProducts() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_PRODUCTS));
       return INITIAL_PRODUCTS;
     }
-
-    let parsed = JSON.parse(stored);
+    const parsed = JSON.parse(stored);
     
-    // Auto-heal broken legacy URLs if found in localStorage
-    let healed = false;
-    parsed = parsed.map(p => {
-      if (HEAL_URLS[p.imageUrl]) {
-        healed = true;
-        return { ...p, imageUrl: HEAL_URLS[p.imageUrl] };
+    // Ensure all initial products have their up-to-date image URLs
+    const imageMap = Object.fromEntries(INITIAL_PRODUCTS.map(p => [p.id, p.imageUrl]));
+    const reconciled = parsed.map(p => {
+      if (imageMap[p.id] && p.imageUrl !== imageMap[p.id]) {
+        return { ...p, imageUrl: imageMap[p.id] };
       }
       return p;
     });
 
-    if (healed) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-    }
-
-    return parsed;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reconciled));
+    return reconciled;
   } catch (err) {
     console.warn("Storage access failed, using memory mock:", err);
     return INITIAL_PRODUCTS;
@@ -78,7 +67,7 @@ export async function getProducts(options = {}) {
 
   if (USE_MOCK) {
     // Simulate real network latency (300ms)
-    await new Promise((res) => setTimeout(res, 350));
+    await new Promise((res) => setTimeout(res, 250));
 
     let products = [...getStoredProducts()];
 
@@ -157,7 +146,7 @@ export async function getProductById(id) {
  */
 export async function createProduct(productData) {
   if (USE_MOCK) {
-    await new Promise((res) => setTimeout(res, 400));
+    await new Promise((res) => setTimeout(res, 350));
     const products = getStoredProducts();
 
     const stockNumber = Number(productData.stock) || 0;
@@ -172,7 +161,7 @@ export async function createProduct(productData) {
       wholesalePrice: Number(productData.wholesalePrice) || 0,
       stock: stockNumber,
       lowStockThreshold: thresholdNumber,
-      imageUrl: productData.imageUrl || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+      imageUrl: productData.imageUrl || '/images/terracotta-mug.jpg',
       tags: Array.isArray(productData.tags) 
         ? productData.tags 
         : (productData.tags || '').split(',').map((t) => t.trim()).filter(Boolean),
@@ -201,7 +190,7 @@ export async function createProduct(productData) {
  */
 export async function updateProductStock(id, newStock) {
   if (USE_MOCK) {
-    await new Promise((res) => setTimeout(res, 200));
+    await new Promise((res) => setTimeout(res, 150));
     const products = getStoredProducts();
     const index = products.findIndex((p) => p.id === id);
     if (index === -1) throw new Error(`Product ${id} not found`);
@@ -232,7 +221,7 @@ export async function updateProductStock(id, newStock) {
  */
 export async function updateProduct(id, updates) {
   if (USE_MOCK) {
-    await new Promise((res) => setTimeout(res, 250));
+    await new Promise((res) => setTimeout(res, 200));
     const products = getStoredProducts();
     const index = products.findIndex((p) => p.id === id);
     if (index === -1) throw new Error(`Product ${id} not found`);
@@ -266,7 +255,7 @@ export async function updateProduct(id, updates) {
  */
 export async function deleteProduct(id) {
   if (USE_MOCK) {
-    await new Promise((res) => setTimeout(res, 250));
+    await new Promise((res) => setTimeout(res, 200));
     const products = getStoredProducts();
     const filtered = products.filter((p) => p.id !== id);
     saveStoredProducts(filtered);
