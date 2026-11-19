@@ -83,7 +83,14 @@ export default function VirtualStudioModal({ isOpen, onClose, product }) {
                 Original Craft Snapshot
               </span>
               <div className="aspect-[4/3] rounded-2xl overflow-hidden border border-artisan-border bg-artisan-surface">
-                <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
+                <img 
+                  src={product.imageUrl} 
+                  alt={product.name} 
+                  onError={(e) => {
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80";
+                  }}
+                  className="w-full h-full object-cover" 
+                />
               </div>
             </div>
 
@@ -100,6 +107,9 @@ export default function VirtualStudioModal({ isOpen, onClose, product }) {
                 <img 
                   src={product.imageUrl} 
                   alt="Enhanced" 
+                  onError={(e) => {
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80";
+                  }}
                   className={`w-full h-full object-cover ${generatedSuccess ? 'contrast-110 saturate-110 brightness-105' : 'filter brightness-95'}`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent flex items-end p-3">

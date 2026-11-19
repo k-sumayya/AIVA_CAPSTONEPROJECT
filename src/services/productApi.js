@@ -7,12 +7,19 @@
 
 import { INITIAL_PRODUCTS } from '../data/mockProducts';
 
-const STORAGE_KEY = 'aiva_artisan_products_v1';
+const STORAGE_KEY = 'aiva_artisan_products_v2';
 const USE_MOCK = import.meta.env.VITE_USE_REAL_API !== 'true';
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
+// Map of legacy broken URLs to verified working URLs for auto-healing
+const HEAL_URLS = {
+  'https://images.unsplash.com/photo-1595079672139-5470805086ae?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1584285418504-00ec1ec4b961?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80',
+  'https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80': 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80',
+};
+
 /**
- * Initialize mock storage in localStorage if not present
+ * Initialize mock storage in localStorage if not present or healed
  */
 function getStoredProducts() {
   try {
@@ -21,7 +28,24 @@ function getStoredProducts() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_PRODUCTS));
       return INITIAL_PRODUCTS;
     }
-    return JSON.parse(stored);
+
+    let parsed = JSON.parse(stored);
+    
+    // Auto-heal broken legacy URLs if found in localStorage
+    let healed = false;
+    parsed = parsed.map(p => {
+      if (HEAL_URLS[p.imageUrl]) {
+        healed = true;
+        return { ...p, imageUrl: HEAL_URLS[p.imageUrl] };
+      }
+      return p;
+    });
+
+    if (healed) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    }
+
+    return parsed;
   } catch (err) {
     console.warn("Storage access failed, using memory mock:", err);
     return INITIAL_PRODUCTS;

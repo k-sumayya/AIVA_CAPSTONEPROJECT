@@ -31,7 +31,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 31.00,
     stock: 4,
     lowStockThreshold: 5,
-    imageUrl: "https://images.unsplash.com/photo-1595079672139-5470805086ae?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=800&q=80",
     tags: ["eco-friendly", "seagrass", "handwoven", "natural dyes"],
     craftMeta: "Artisan Guild 4 • 18 hours hand-braiding • Sun-cured",
     status: "LOW_STOCK",
@@ -47,7 +47,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 48.00,
     stock: 9,
     lowStockThreshold: 4,
-    imageUrl: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80",
     tags: ["indigo", "woodblock", "kashmiri flora", "organic cotton"],
     craftMeta: "Vat #12 Fermentation • Pure Indigofera tinctoria dye",
     status: "IN_STOCK",
@@ -95,7 +95,7 @@ export const INITIAL_PRODUCTS = [
     wholesalePrice: 62.00,
     stock: 7,
     lowStockThreshold: 4,
-    imageUrl: "https://images.unsplash.com/photo-1584285418504-00ec1ec4b961?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80",
     tags: ["hammered brass", "kalai tin-lined", "thathera guild", "ayurvedic"],
     craftMeta: "Thathera Guild UNESCO • Hand-beaten 1,200 hammer strikes",
     status: "IN_STOCK",
@@ -121,11 +121,11 @@ export const SAMPLE_IMAGES = [
   },
   {
     label: "Woven Basket",
-    url: "https://images.unsplash.com/photo-1595079672139-5470805086ae?auto=format&fit=crop&w=800&q=80"
+    url: "https://images.unsplash.com/photo-1528740561666-dc2479dc08ab?auto=format&fit=crop&w=800&q=80"
   },
   {
     label: "Textile / Indigo",
-    url: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80"
+    url: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=800&q=80"
   },
   {
     label: "Silk Handloom",
@@ -137,6 +137,6 @@ export const SAMPLE_IMAGES = [
   },
   {
     label: "Hammered Metal",
-    url: "https://images.unsplash.com/photo-1584285418504-00ec1ec4b961?auto=format&fit=crop&w=800&q=80"
+    url: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=800&q=80"
   }
 ];
