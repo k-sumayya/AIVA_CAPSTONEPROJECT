@@ -1,0 +1,49 @@
+/* AIVA – Global Reset & Base */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --navy:        #1B2D4F;
+  --navy-dark:   #142240;
+  --navy-light:  #2A3F69;
+  --cream:       #FAF7F2;
+  --cream-dark:  #F2EDE4;
+  --terra:       #C0532A;
+  --terra-light: #D4663A;
+  --gold:        #D4A843;
+  --gold-light:  #E8C060;
+  --sage:        #3D6B52;
+  --text-dark:   #1B2D4F;
+  --text-mid:    #5C5047;
+  --text-light:  #9E8E82;
+  --border:      #E4DDD4;
+  --border-focus:#1B2D4F;
+  --error:       #C0532A;
+  --success:     #3D6B52;
+  --white:       #FFFFFF;
+  --font-serif:  'Playfair Display', Georgia, serif;
+  --font-sans:   'Inter', system-ui, sans-serif;
+  --radius-sm:   8px;
+  --radius-md:   14px;
+  --radius-lg:   20px;
+  --radius-pill: 60px;
+  --shadow:      0 2px 20px rgba(27,45,79,0.08);
+  --shadow-lg:   0 8px 40px rgba(27,45,79,0.14);
+  --transition:  all 0.2s ease;
+}
+
+html, body, #root {
+  min-height: 100%;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; font-family: var(--font-sans); }
+input, select, textarea { font-family: var(--font-sans); }
