@@ -1,142 +1,187 @@
-# AIVA – Artisan Business Hub: Product Catalog Page
+# AI-Powered Digital Commerce Assistant for Micro-Entrepreneurs, Artisans & Weavers
 
-An AI-powered e-commerce inventory interface designed for traditional artisans, weavers, and micro-entrepreneurs with limited digital literacy. Matches the **Modern Artisan Heritage** design system (Stitch project `18349099568410495556`).
+An AI-powered digital commerce platform designed to empower micro-entrepreneurs, traditional artisans, weavers, and small business owners by helping them establish, manage, and grow their businesses online.
 
----
+The platform acts as a **virtual business assistant**, simplifying product photography, catalog creation, pricing decisions, and inventory management through AI-powered tools and an accessible multilingual interface.
 
-## 🎨 Design System & Palette
+## Problem Statement
 
-Crafted with warm handcrafted tones, large touch targets (minimum 44px), high-contrast earthy indicators, and serif typography:
+Many artisans and micro-entrepreneurs have limited access to digital marketplaces due to language barriers, low digital literacy, lack of technical knowledge, and limited business management experience.
 
-| Token | Color Code | Application |
-|---|---|---|
-| **Primary** | `#293653` | Deep indigo navy: App bar, headers, dark buttons, text accents |
-| **Secondary** | `#C65D3A` | Warm Terracotta: `+ Add Product` CTA, active filter chip, highlights |
-| **Tertiary** | `#D6AB4F` | Mustard Gold: AI Virtual Studio badge, metrics, ratings |
-| **Neutral** | `#302D29` | Warm charcoal: readable body typography |
-| **Artisan Canvas** | `#FAF6F0` | Warm cream / off-white background |
-| **Card Surface** | `#FFFFFF` | Crisp white cards with soft warm shadows |
-| **Borders** | `#E8DFD3` | Soft natural beige borders |
-| **Status (In-Stock)** | `#2F6A4F` | Muted sage/forest green badge |
-| **Status (Low-Stock)** | `#C65D3A` | Earthy terracotta alert badge |
-| **Status (Out-of-Stock)** | `#9E3834` | Muted brick red badge |
-| **Display Font** | `Playfair Display` | Headlines and product names |
-| **Body Font** | `Plus Jakarta Sans` | Body text, labels, and metadata |
+Although government initiatives provide financial assistance and opportunities through exhibitions and trade fairs, these opportunities are often temporary.
 
----
+Our platform aims to bridge this gap by providing artisans with an accessible digital platform where they can manage their businesses, create professional product listings, receive AI-powered guidance, and reach potential customers throughout the year.
 
-## 📦 Features & Page Sections
+## Key Features
 
-1. **Top App Bar**:
-   - AIVA logo with "Craft Heritage" tagline
-   - Notification bell with unread indicator
-   - Master artisan seller profile
-2. **Page Header**:
-   - Dynamic item counter (`Product Catalog (X items)`)
-   - High-contrast terracotta `+ Add Product` CTA button
-3. **Live Search with Voice Input**:
-   - Real-time debounced query filtering across titles, categories, materials, and tags
-   - Microphone input with browser Web Speech API & voice recognition feedback
-4. **Horizontally Scrollable Category Chips**:
-   - All Crafts, Ceramics, Woven Goods, Block Print, Textiles, Woodcraft, Metalwork
-   - Active chip highlighted in terracotta `#C65D3A`
-5. **Stats Strip**:
-   - Active Batch value (dynamic calculation of total inventory value)
-   - Low Batches count (items below threshold)
-   - Fulfilled rate (98.4%)
-6. **Product List / Responsive Grid**:
-   - 1 column on mobile (~390px), 2 columns on tablet, 3–4 columns on desktop (1280px+)
-   - 4:3 product image with stock badge and interactive favorite heart toggle
-   - Category tag in small caps, serif title, retail and wholesale price
-   - 2-line truncated description
-   - Craft metadata pill (kiln temperature, reed count, dye origin)
-   - **Inline Stock Stepper (+ / -)** with instant optimistic UI
-   - **Action Row**: "AI Photo" Virtual Studio modal, "Edit", and "More" (⋯) menu (Delete, Update Stock, Update Price)
-   - Loading skeletons, empty state with quick CTA, and error state with retry
-7. **Studio Note Quote Card**:
-   - Warm handcrafted testimonial and craft philosophy from Master Rameshwaram & Meera Devi (Varanasi)
-8. **Fixed Bottom Navigation Bar**:
-   - Dashboard, Products (active), AI Assistant, Settings
+### 1. AI-Powered Virtual Studio
+- Generate professional product images using AI.
+- Improve product presentation for online selling.
+- Create attractive backgrounds and professional-looking product visuals.
+- Use Cloudflare Workers AI with FLUX.2 Klein for AI-powered image generation.
 
----
+### 2. AI Business Assistant
+- Conversational AI assistant powered by Groq.
+- Guides users through starting and managing their businesses.
+- Helps with product-related queries and business decisions.
+- Assists users in creating attractive product descriptions.
+- Provides guidance on pricing, marketing, and selling strategies.
 
-## 🚀 Getting Started
+### 3. Smart Pricing Assistant
+- Recommends suitable selling prices for products.
+- Considers raw material costs and product details.
+- Helps users understand competitive market pricing.
+- Suggests separate retail and wholesale prices.
 
-### 1. Prerequisites
-- Node.js 18+ (tested on Node v24)
-- npm or yarn
+### 4. Multilingual Website
+- Allows users to select their preferred language.
+- Translates the entire website interface into the selected language.
+- Makes navigation and business management accessible to users from different linguistic backgrounds.
+- Reduces language barriers for first-time digital entrepreneurs.
 
-### 2. Install Dependencies
-```bash
-npm install
+### 5. Dashboard & Inventory Management
+- Centralized dashboard for managing business activities.
+- Add, edit, and manage product listings.
+- Track available product stock.
+- Update product details and prices.
+- View and organize the seller's digital inventory.
+
+### 6. Authentication
+- User registration and login.
+- Secure account management.
+- Personalized seller dashboard.
+
+## How It Works
+
+1. **Create an Account:** Sellers register and access their personalized dashboard.
+2. **Choose a Language:** Users select their preferred language for the website.
+3. **Get AI Guidance:** The conversational assistant helps users understand business processes.
+4. **Create Product Images:** Upload product images and use the AI Virtual Studio to generate professional product visuals.
+5. **Generate Product Listings:** Create attractive product titles and descriptions.
+6. **Get Pricing Recommendations:** Receive suggested retail and wholesale prices.
+7. **Manage Inventory:** Add products, update stock, and manage listings through the dashboard.
+8. **Reach Customers:** Present products through the digital commerce platform.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| AI Conversational Assistant | Groq |
+| AI Image Generation | Cloudflare Workers AI |
+| Image Generation Model | FLUX.2 Klein |
+| Frontend | React.Js |
+| Backend | Node.Js |
+| Database | Supabase  |
+| Authentication | JWT Authentication|
+
+
+## AI Integrations
+
+### Groq
+Groq powers the conversational business assistant, helping users with business guidance, product descriptions, and pricing-related queries.
+
+### Cloudflare Workers AI – FLUX.2 Klein
+FLUX.2 Klein is used through Cloudflare Workers AI to generate professional product visuals, helping artisans present their products more effectively online.
+
+## Project Structure
+
+The following is an illustrative structure. Adapt it to the actual repository:
+
+```text
+project/
+│
+├── frontend/
+│   ├── components/
+│   ├── pages/
+│   ├── dashboard/
+│   ├── authentication/
+│   └── localization/
+│
+├── backend/
+│   ├── controllers/
+│   ├── routes/
+│   ├── models/
+│   ├── middleware/
+│   ├── services/
+│   │   ├── groq/
+│   │   └── cloudflare/
+│   └── config/
+│
+├── public/
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
-### 3. Start Development Server
-```bash
-npm run dev
+## Environment Variables
+
+Configure the required environment variables before running the application.
+
+```env
+GROQ_API_KEY=your_groq_api_key
+
+CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
+
+CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
+
+DATABASE_URL=your_database_connection_string
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-### 4. Build for Production
+Never commit actual API keys, access tokens, or database credentials to GitHub.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js / appropriate runtime for your backend
+- Package manager
+- Database configured for the project
+- Groq API credentials
+- Cloudflare Workers AI credentials
+
+### Installation
+
+1. Clone the repository:
+
 ```bash
-npm run build
-npm run preview
+git clone <your-repository-url>
 ```
 
----
+2. Navigate to the project directory:
 
-## 🔄 Swapping Mock Data for the Real Backend
+```bash
+cd <project-directory>
+```
 
-All product interactions flow through the clean service layer at `src/services/productApi.js`.
+3. Install dependencies using the package manager configured in your project.
 
-### Architecture:
-- By default, `productApi.js` runs with `USE_MOCK = true`, storing data in `localStorage` seeded by 6 realistic artisan masterpieces (`src/data/mockProducts.js`).
-- Modifications (adding crafts, inline stock increments, price edits, deletions) persist across page reloads.
+4. Configure the environment variables in your `.env` file.
 
-### To Connect to Node/Express + Prisma Backend:
+5. Start the frontend and backend using their respective development commands.
 
-1. Create a `.env` file in the project root:
-   ```env
-   VITE_USE_REAL_API=true
-   VITE_API_BASE_URL=http://localhost:5000/api
-   ```
-2. In `vite.config.js`, you can also configure the development proxy if running backend and frontend on different ports:
-   ```javascript
-   export default defineConfig({
-     plugins: [react()],
-     server: {
-       proxy: {
-         '/api': {
-           target: 'http://localhost:5000',
-           changeOrigin: true,
-         }
-       }
-     }
-   });
-   ```
-3. The Prisma schema model expected by the endpoints:
-   ```prisma
-   model Product {
-     id                 String    @id @default(uuid())
-     name               String
-     category           String
-     description        String
-     price              Float
-     wholesalePrice     Float?
-     stock              Int       @default(0)
-     lowStockThreshold  Int       @default(4)
-     imageUrl           String
-     tags               String[]
-     craftMeta          String?
-     status             String    @default("IN_STOCK")
-     createdAt          DateTime  @default(now())
-   }
-   ```
-4. Required API Endpoints:
-   - `GET /api/products?search=&category=&sort=`
-   - `GET /api/products/:id`
-   - `POST /api/products`
-   - `PATCH /api/products/:id/stock`
-   - `PATCH /api/products/:id`
-   - `DELETE /api/products/:id`
+*Refer to the actual frontend and backend package scripts for the exact commands.*
 
+## Future Scope
+
+- Integration with government e-marketplaces.
+- Direct B2B buyer and seller connections.
+- Advanced sales analytics and business insights.
+- Improved market trend analysis for pricing recommendations.
+- Multilingual business learning resources.
+- Integration with additional online marketplaces.
+
+## Expected Impact
+
+The platform aims to:
+
+- Reduce the digital literacy barrier for artisans.
+- Help traditional businesses establish an online presence.
+- Improve product presentation through AI.
+- Enable more informed pricing decisions.
+- Reduce dependence on seasonal exhibitions and trade fairs.
+- Create opportunities for year-round digital commerce.
+- Promote financial inclusion and sustainable income opportunities.
+
+
+
+**Our Vision:** Making digital entrepreneurship accessible to everyone, regardless of their technical expertise or language background.
