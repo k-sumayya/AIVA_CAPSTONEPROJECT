@@ -1,10 +1,7 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { Quote, Sparkles } from 'lucide-react';
 
 export default function StudioNote() {
-  const { t } = useTranslation();
-
   return (
     <aside 
       className="w-full relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-artisan-bg to-artisan-surface/60 p-6 sm:p-8 border border-artisan-border shadow-warm"
@@ -40,15 +37,15 @@ export default function StudioNote() {
           </div>
 
           <blockquote className="font-serif italic text-base sm:text-lg text-primary leading-relaxed mb-4">
-            "{t('studioNoteQuote')}"
+            "Every craft carries the heartbeat of generations. We honor the soil, the loom, and the steady hand that turns humble raw elements into timeless, soulful art."
           </blockquote>
 
           <div>
             <p className="font-serif font-bold text-sm sm:text-base text-neutral">
-              {t('studioArtisanName')}
+              Master Rameshwaram & Meera Devi
             </p>
             <p className="text-xs text-neutral-muted">
-              {t('studioArtisanCraft')}
+              Fifth-Generation Handloom & Terracotta Artisans • Varanasi
             </p>
           </div>
         </div>

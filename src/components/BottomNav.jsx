@@ -1,15 +1,12 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, Package, Bot, Settings } from 'lucide-react';
 
 export default function BottomNav({ activeTab = 'products', onTabChange }) {
-  const { t } = useTranslation();
-
   const navItems = [
-    { id: 'dashboard', label: t('dashboard'), icon: LayoutDashboard },
-    { id: 'products', label: t('products'), icon: Package },
-    { id: 'assistant', label: t('aiAssistant'), icon: Bot, isAi: true },
-    { id: 'settings', label: t('settings'), icon: Settings },
+    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'products', label: 'Products', icon: Package },
+    { id: 'assistant', label: 'AI Assistant', icon: Bot, isAi: true },
+    { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   return (

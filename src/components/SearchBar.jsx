@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Search, Mic, MicOff, X, Sparkles } from 'lucide-react';
 
 export default function SearchBar({ value, onChange, onVoiceResult }) {
-  const { t, i18n } = useTranslation();
   const [internalValue, setInternalValue] = useState(value || '');
   const [isListening, setIsListening] = useState(false);
   const [voiceToast, setVoiceToast] = useState('');
@@ -25,7 +23,7 @@ export default function SearchBar({ value, onChange, onVoiceResult }) {
     return () => clearTimeout(handler);
   }, [internalValue, onChange, value]);
 
-  // Web Speech API / Simulated Multilingual Voice Input
+  // Web Speech API / Simulated Voice Input
   const toggleVoiceSearch = () => {
     if (isListening) {
       if (recognitionRef.current) {
@@ -42,21 +40,13 @@ export default function SearchBar({ value, onChange, onVoiceResult }) {
         const recognition = new SpeechRecognition();
         recognitionRef.current = recognition;
         
-        // Map language code to BCP 47 language tag
-        const langMap = {
-          en: 'en-US',
-          hi: 'hi-IN',
-          ta: 'ta-IN',
-          te: 'te-IN',
-          kn: 'kn-IN',
-        };
-        recognition.lang = langMap[i18n.language] || 'en-US';
+        recognition.lang = 'en-US';
         recognition.continuous = false;
         recognition.interimResults = false;
 
         recognition.onstart = () => {
           setIsListening(true);
-          setVoiceToast(t('voiceListening'));
+          setVoiceToast('Listening... speak now');
         };
 
         recognition.onresult = (event) => {
@@ -64,7 +54,7 @@ export default function SearchBar({ value, onChange, onVoiceResult }) {
           setInternalValue(transcript);
           onChange(transcript);
           setIsListening(false);
-          setVoiceToast(`${t('voiceSuccess', { text: transcript })}`);
+          setVoiceToast(`Recognized: "${transcript}"`);
           setTimeout(() => setVoiceToast(''), 3000);
           if (onVoiceResult) onVoiceResult(transcript);
         };
@@ -91,24 +81,16 @@ export default function SearchBar({ value, onChange, onVoiceResult }) {
 
   const simulateFallbackVoice = () => {
     setIsListening(true);
-    setVoiceToast(t('voiceListening'));
+    setVoiceToast('Listening... speak now');
 
-    const sampleQueries = {
-      en: ["terracotta mug", "indigo block print", "handloom silk", "seagrass"],
-      hi: ["टेराकोटा मग", "इंडिगो ब्लॉक प्रिंट", "सिल्क साड़ी"],
-      ta: ["மண்பாண்டம்", "பட்டுப் புடவை"],
-      te: ["టెర్రకోట మగ్గు", "చేనేత చీర"],
-      kn: ["ಮಣ್ಣಿನ ಪಾತ್ರೆ", "ರೇಷ್ಮೆ ಸೀರೆ"]
-    };
-
-    const queries = sampleQueries[i18n.language] || sampleQueries.en;
+    const queries = ["terracotta mug", "indigo block print", "handloom silk", "seagrass"];
     const picked = queries[Math.floor(Math.random() * queries.length)];
 
     setTimeout(() => {
       setIsListening(false);
       setInternalValue(picked);
       onChange(picked);
-      setVoiceToast(t('voiceSuccess', { text: picked }));
+      setVoiceToast(`Recognized: "${picked}"`);
       setTimeout(() => setVoiceToast(''), 3000);
       if (onVoiceResult) onVoiceResult(picked);
     }, 1800);
@@ -133,9 +115,9 @@ export default function SearchBar({ value, onChange, onVoiceResult }) {
           type="text"
           value={internalValue}
           onChange={(e) => setInternalValue(e.target.value)}
-          placeholder={t('searchPlaceholder')}
+          placeholder="Search handmade creations, materials, tags..."
           className="w-full h-12 sm:h-14 pl-12 pr-24 rounded-2xl bg-white border border-artisan-border text-neutral text-sm sm:text-base placeholder:text-neutral-subtle shadow-warm-sm hover:border-secondary/40 focus:border-secondary focus:ring-2 focus:ring-secondary/20 transition-all"
-          aria-label={t('searchPlaceholder')}
+          aria-label="Search handmade creations"
         />
 
         {/* Action Buttons: Clear & Voice Input */}
@@ -160,8 +142,8 @@ export default function SearchBar({ value, onChange, onVoiceResult }) {
                 ? 'bg-secondary text-white animate-pulse shadow-md ring-2 ring-secondary/50'
                 : 'bg-artisan-surface/70 hover:bg-secondary-50 text-secondary border border-secondary/20 hover:border-secondary'
             }`}
-            title={t('voiceHelp')}
-            aria-label={t('voiceSearch')}
+            title="Click to speak a product name or material"
+            aria-label="Voice search"
           >
             {isListening ? (
               <span className="flex items-center gap-1 text-xs font-semibold">

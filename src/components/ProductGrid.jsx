@@ -1,5 +1,4 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, AlertCircle, RefreshCw, PlusCircle, Sparkles } from 'lucide-react';
 import ProductCard from './ProductCard';
 
@@ -7,17 +6,38 @@ export default function ProductGrid({
   products,
   loading,
   error,
+  batchView = 'ACTIVE',
   sort,
   onSortChange,
   onStockChange,
   onEdit,
   onDelete,
-  onOpenVirtualStudio,
   onToggleFavorite,
   onAddProductClick,
   onRetry
 }) {
-  const { t } = useTranslation();
+  const historicalGroups = batchView === 'FINISHED'
+    ? Object.values((products || []).reduce((groups, product) => {
+        const date = new Date(product.launchedAt || product.createdAt);
+        const key = `${date.getFullYear()}-${date.getMonth()}`;
+        if (!groups[key]) {
+          groups[key] = { year: date.getFullYear(), month: date.getMonth(), products: [] };
+        }
+        groups[key].products.push(product);
+        return groups;
+      }, {})).sort((a, b) => b.year - a.year || b.month - a.month)
+    : [];
+
+  const renderProductCards = (items) => items.map((product) => (
+    <ProductCard
+      key={product.id}
+      product={product}
+      onStockChange={onStockChange}
+      onEdit={onEdit}
+      onDelete={onDelete}
+      onToggleFavorite={onToggleFavorite}
+    />
+  ));
 
   // Loading skeleton state
   if (loading) {
@@ -57,10 +77,10 @@ export default function ProductGrid({
           <AlertCircle className="w-8 h-8" />
         </div>
         <h3 className="font-serif font-bold text-xl text-primary mb-2">
-          {t('errorTitle')}
+          Unable to load artisan catalog
         </h3>
         <p className="text-sm text-neutral-muted max-w-md mb-6">
-          {error.message || t('errorDesc')}
+          {error.message || 'We could not fetch your inventory. Please check your connection and try again.'}
         </p>
         <button
           type="button"
@@ -68,7 +88,7 @@ export default function ProductGrid({
           className="min-h-touch px-6 py-2.5 rounded-xl bg-secondary hover:bg-secondary-dark text-white font-semibold text-sm shadow-warm flex items-center gap-2 active:scale-95 transition-all"
         >
           <RefreshCw className="w-4 h-4" />
-          <span>{t('retry')}</span>
+          <span>Retry Connection</span>
         </button>
       </div>
     );
@@ -82,10 +102,10 @@ export default function ProductGrid({
           <Sparkles className="w-8 h-8" />
         </div>
         <h3 className="font-serif font-bold text-2xl text-primary mb-2">
-          {t('emptyTitle')}
+          No crafts found
         </h3>
         <p className="text-sm text-neutral-muted max-w-md mb-6 leading-relaxed">
-          {t('emptyDesc')}
+          No items match your filter criteria. Add your first handcrafted treasure or adjust your search.
         </p>
         <button
           type="button"
@@ -93,7 +113,7 @@ export default function ProductGrid({
           className="min-h-touch px-6 py-3 rounded-xl bg-secondary hover:bg-secondary-dark text-white font-semibold text-sm shadow-warm flex items-center gap-2 active:scale-95 transition-all"
         >
           <PlusCircle className="w-5 h-5" />
-          <span>{t('addProduct')}</span>
+          <span>Add Product</span>
         </button>
       </div>
     );
@@ -111,36 +131,43 @@ export default function ProductGrid({
         <div className="flex items-center gap-2 self-end sm:self-auto">
           <span className="text-xs text-neutral-muted font-medium flex items-center gap-1">
             <ArrowUpDown className="w-3.5 h-3.5 text-secondary" />
-            <span className="hidden sm:inline">{t('sort')}:</span>
+            <span className="hidden sm:inline">Sort by:</span>
           </span>
           <select
             value={sort}
             onChange={(e) => onSortChange(e.target.value)}
             className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white border border-artisan-border text-xs sm:text-sm font-semibold text-neutral shadow-warm-sm hover:border-secondary focus:border-secondary focus:ring-2 focus:ring-secondary/20 cursor-pointer"
-            aria-label={t('sort')}
+            aria-label="Sort by"
           >
-            <option value="newest">{t('sortNewest')}</option>
-            <option value="price-asc">{t('sortPriceAsc')}</option>
-            <option value="price-desc">{t('sortPriceDesc')}</option>
-            <option value="low-stock">{t('sortLowStock')}</option>
+            <option value="newest">Newest First</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="low-stock">Low Stock First</option>
           </select>
         </div>
       </div>
 
-      {/* Responsive Products Grid (1 col mobile, 2 col tablet, 3-4 col desktop) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onStockChange={onStockChange}
-            onEdit={onEdit}
-            onDelete={onDelete}
-            onOpenVirtualStudio={onOpenVirtualStudio}
-            onToggleFavorite={onToggleFavorite}
-          />
-        ))}
-      </div>
+      {batchView === 'FINISHED' ? (
+        <div className="space-y-8">
+          {historicalGroups.map(({ year, month, products: monthProducts }) => (
+            <section key={`${year}-${month}`} aria-label={`${new Date(year, month).toLocaleDateString('en-IN', { month: 'long' })} ${year} batches`}>
+              <h2 className="font-serif font-bold text-xl text-primary mb-3">
+                {year}
+              </h2>
+              <h3 className="text-sm font-semibold text-neutral-muted mb-3">
+                {new Date(year, month).toLocaleDateString('en-IN', { month: 'long' })}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+                {renderProductCards(monthProducts)}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+          {renderProductCards(products)}
+        </div>
+      )}
     </div>
   );
 }

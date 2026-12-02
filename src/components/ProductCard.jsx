@@ -1,8 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { formatInr } from '../utils/currency';
 import { 
   Heart, 
-  Sparkles, 
   Edit3, 
   MoreVertical, 
   Trash2, 
@@ -18,10 +17,8 @@ export default function ProductCard({
   onStockChange, 
   onEdit, 
   onDelete, 
-  onOpenVirtualStudio,
   onToggleFavorite 
 }) {
-  const { t } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUpdatingStock, setIsUpdatingStock] = useState(false);
   const menuRef = useRef(null);
@@ -44,23 +41,26 @@ export default function ProductCard({
 
     if (stock <= 0) {
       return {
-        label: t('outOfStockBadge'),
+        label: 'Out of stock',
         classes: 'bg-status-outOfStock-bg text-status-outOfStock-text border-status-outOfStock-border',
       };
     }
     if (stock <= threshold) {
       return {
-        label: t('lowStockBadge', { count: stock }),
+        label: `Only ${stock} left`,
         classes: 'bg-status-lowStock-bg text-status-lowStock-text border-status-lowStock-border font-medium',
       };
     }
     return {
-      label: t('inStockBadge', { count: stock }),
+      label: `${stock} in stock`,
       classes: 'bg-status-inStock-bg text-status-inStock-text border-status-inStock-border',
     };
   };
 
   const badge = getStockBadge();
+  const originalPrice = product.originalPrice && product.originalPrice > product.price
+    ? product.originalPrice
+    : product.price / 0.8;
 
   // Optimistic stock update helper
   const handleStockStep = async (delta) => {
@@ -125,16 +125,17 @@ export default function ProductCard({
         <div className="p-4 sm:p-5">
           
           {/* Category & Tag in Small Caps */}
-          <div className="flex items-center justify-between text-[11px] uppercase tracking-wider font-bold text-secondary mb-1.5">
+          <div className="text-[11px] uppercase tracking-wider font-bold text-secondary mb-1.5">
             <span className="truncate">
               {product.category} • HAND-CRAFTED
             </span>
-            {product.wholesalePrice > 0 && (
-              <span className="text-[10px] text-neutral-muted normal-case font-normal" title="Wholesale pricing available">
-                Wholesale: ${product.wholesalePrice.toFixed(2)}
-              </span>
-            )}
           </div>
+          {product.batchStatus === 'FINISHED' && (
+            <p className="text-[11px] text-neutral-muted mb-1.5">
+              {product.batchName} · Finished
+              {product.archivedAt && ` · Archived ${new Date(product.archivedAt).toLocaleDateString('en-IN')}`}
+            </p>
+          )}
 
           {/* Title (Serif) & Retail Price */}
           <div className="flex items-start justify-between gap-3 mb-2">
@@ -145,9 +146,14 @@ export default function ProductCard({
               {product.name}
             </h3>
             <div className="text-right shrink-0">
-              <span className="font-serif font-bold text-lg sm:text-xl text-primary">
-                ${product.price.toFixed(2)}
+              <span className="block font-serif font-bold text-lg sm:text-xl text-primary">
+                {formatInr(product.price)}
               </span>
+              {product.price < originalPrice && (
+                <span className="block text-xs text-neutral-muted line-through">
+                  {formatInr(originalPrice)}
+                </span>
+              )}
             </div>
           </div>
 
@@ -166,63 +172,64 @@ export default function ProductCard({
             </div>
           )}
 
-          {/* Inline Stock Stepper for low-digital-literacy artisans */}
-          <div className="bg-artisan-surface/50 border border-artisan-border rounded-xl px-3 py-2 flex items-center justify-between mb-4">
-            <div className="flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-neutral-muted" />
-              <span className="text-xs font-semibold text-neutral">
-                {t('quickStock')}:
-              </span>
-              <span className="text-xs font-bold text-primary ml-0.5">
-                {product.stock} units
-              </span>
+          {product.batchStatus === 'FINISHED' ? (
+            <div className="bg-artisan-surface/50 border border-artisan-border rounded-xl px-3 py-3 grid grid-cols-2 gap-3 mb-4">
+              <div>
+                <p className="text-[11px] font-medium text-neutral-muted">Stock sold in batch</p>
+                <p className="text-sm font-bold text-primary">{product.batchUnitsSold ?? 0} units</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium text-neutral-muted">Stock left at end</p>
+                <p className="text-sm font-bold text-primary">{product.batchStockLeft ?? product.stock ?? 0} units</p>
+              </div>
             </div>
+          ) : (
+            /* Inline Stock Stepper for low-digital-literacy artisans */
+            <div className="bg-artisan-surface/50 border border-artisan-border rounded-xl px-3 py-2 flex items-center justify-between mb-4">
+              <div className="flex items-center gap-1.5">
+                <Package className="w-3.5 h-3.5 text-neutral-muted" />
+                <span className="text-xs font-semibold text-neutral">
+                  Quick Stock:
+                </span>
+                <span className="text-xs font-bold text-primary ml-0.5">
+                  {product.stock} units
+                </span>
+              </div>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => handleStockStep(-1)}
-                disabled={product.stock <= 0 || isUpdatingStock}
-                className="w-8 h-8 rounded-lg bg-white border border-artisan-border hover:border-secondary text-neutral hover:text-secondary disabled:opacity-40 disabled:hover:border-artisan-border flex items-center justify-center active:scale-95 transition-all shadow-sm"
-                aria-label="Decrease stock"
-              >
-                <Minus className="w-3.5 h-3.5" />
-              </button>
-              
-              <span className="w-7 text-center font-bold text-xs text-primary">
-                {product.stock}
-              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleStockStep(-1)}
+                  disabled={product.stock <= 0 || isUpdatingStock}
+                  className="w-8 h-8 rounded-lg bg-white border border-artisan-border hover:border-secondary text-neutral hover:text-secondary disabled:opacity-40 disabled:hover:border-artisan-border flex items-center justify-center active:scale-95 transition-all shadow-sm"
+                  aria-label="Decrease stock"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                
+                <span className="w-7 text-center font-bold text-xs text-primary">
+                  {product.stock}
+                </span>
 
-              <button
-                type="button"
-                onClick={() => handleStockStep(1)}
-                disabled={isUpdatingStock}
-                className="w-8 h-8 rounded-lg bg-white border border-artisan-border hover:border-secondary text-neutral hover:text-secondary flex items-center justify-center active:scale-95 transition-all shadow-sm"
-                aria-label="Increase stock"
-              >
-                <Plus className="w-3.5 h-3.5" />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleStockStep(1)}
+                  disabled={isUpdatingStock}
+                  className="w-8 h-8 rounded-lg bg-white border border-artisan-border hover:border-secondary text-neutral hover:text-secondary flex items-center justify-center active:scale-95 transition-all shadow-sm"
+                  aria-label="Increase stock"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
         </div>
       </div>
 
       {/* Action Row at Bottom of Card */}
       <div className="px-4 pb-4 sm:px-5 sm:pb-5 pt-0">
-        <div className="flex items-center justify-between gap-2 pt-3 border-t border-artisan-border/70">
-          
-          {/* AI Photo (Virtual Studio) Gold Badge Button */}
-          <button
-            type="button"
-            onClick={() => onOpenVirtualStudio(product)}
-            className="min-h-touch px-3 py-1.5 rounded-xl bg-tertiary-50 hover:bg-tertiary/20 text-tertiary-dark border border-tertiary/40 flex items-center gap-1.5 text-xs font-bold transition-all shadow-warm-sm active:scale-95 focus:outline-none focus:ring-2 focus:ring-tertiary"
-            aria-label={`Open AI Virtual Studio for ${product.name}`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-tertiary-dark fill-tertiary/30" />
-            <span>{t('aiPhoto')}</span>
-          </button>
-
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-artisan-border/70">
           <div className="flex items-center gap-1.5">
             {/* Edit Button */}
             <button
@@ -232,7 +239,7 @@ export default function ProductCard({
               aria-label={`Edit ${product.name}`}
             >
               <Edit3 className="w-3.5 h-3.5 text-neutral-muted" />
-              <span>{t('edit')}</span>
+              <span>Edit</span>
             </button>
 
             {/* More Options Menu (⋯) */}
@@ -242,7 +249,7 @@ export default function ProductCard({
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="min-h-touch min-w-touch p-2 rounded-xl bg-white hover:bg-artisan-surface text-neutral-muted hover:text-neutral border border-artisan-border flex items-center justify-center transition-colors shadow-warm-sm"
                 aria-expanded={isMenuOpen}
-                aria-label={t('moreOptions')}
+                aria-label="More options"
               >
                 <MoreVertical className="w-4 h-4" />
               </button>
@@ -258,7 +265,7 @@ export default function ProductCard({
                     className="w-full min-h-[40px] px-3.5 py-2 text-left text-xs font-medium hover:bg-artisan-bg flex items-center gap-2 text-neutral"
                   >
                     <Package className="w-3.5 h-3.5 text-neutral-muted" />
-                    <span>{t('updateStock')}</span>
+                    <span>Update Stock</span>
                   </button>
 
                   <button
@@ -270,7 +277,7 @@ export default function ProductCard({
                     className="w-full min-h-[40px] px-3.5 py-2 text-left text-xs font-medium hover:bg-artisan-bg flex items-center gap-2 text-neutral"
                   >
                     <Tag className="w-3.5 h-3.5 text-neutral-muted" />
-                    <span>{t('updatePrice')}</span>
+                    <span>Update Price</span>
                   </button>
 
                   <div className="my-1 border-t border-artisan-border/70" />
@@ -284,7 +291,7 @@ export default function ProductCard({
                     className="w-full min-h-[40px] px-3.5 py-2 text-left text-xs font-medium hover:bg-status-outOfStock-bg text-status-outOfStock-text flex items-center gap-2"
                   >
                     <Trash2 className="w-3.5 h-3.5 text-status-outOfStock-text" />
-                    <span>{t('delete')}</span>
+                    <span>Delete</span>
                   </button>
                 </div>
               )}

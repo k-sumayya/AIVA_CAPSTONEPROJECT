@@ -29,13 +29,12 @@ Crafted with warm handcrafted tones, large touch targets (minimum 44px), high-co
 
 1. **Top App Bar**:
    - AIVA logo with "Craft Heritage" tagline
-   - Multilingual language switcher (English, Hindi, Tamil, Telugu, Kannada) via `i18next`
    - Notification bell with unread indicator
    - Master artisan seller profile
 2. **Page Header**:
    - Dynamic item counter (`Product Catalog (X items)`)
    - High-contrast terracotta `+ Add Product` CTA button
-3. **Live Search with Multilingual Voice Input**:
+3. **Live Search with Voice Input**:
    - Real-time debounced query filtering across titles, categories, materials, and tags
    - Microphone input with browser Web Speech API & voice recognition feedback
 4. **Horizontally Scrollable Category Chips**:
@@ -141,15 +140,3 @@ All product interactions flow through the clean service layer at `src/services/p
    - `PATCH /api/products/:id`
    - `DELETE /api/products/:id`
 
----
-
-## 🌐 Internationalization (i18n)
-
-Supported languages:
-- **English** (`en`)
-- **हिन्दी (Hindi)** (`hi`)
-- **தமிழ் (Tamil)** (`ta`)
-- **తెలుగు (Telugu)** (`te`)
-- **ಕನ್ನಡ (Kannada)** (`kn`)
-
-Translations are modularly organized in `src/i18n.js` and switch instantly without page refresh.

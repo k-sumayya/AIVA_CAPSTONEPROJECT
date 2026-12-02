@@ -1,20 +1,17 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { DollarSign, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { IndianRupee, AlertTriangle, CheckCircle2, TrendingUp } from 'lucide-react';
 
 export default function StatsStrip({ products = [] }) {
-  const { t } = useTranslation();
-
   // Compute stats dynamically from the actual product inventory
   const totalValue = products.reduce((sum, p) => sum + (p.price * (p.stock || 0)), 0);
   const lowBatchCount = products.filter(
     (p) => p.stock <= (p.lowStockThreshold || 4)
   ).length;
 
-  // Formatted active batch value (or realistic baseline $3,420 if no items)
+  // Formatted active batch value (or realistic baseline 3,420 if no items)
   const displayValue = products.length > 0
-    ? `$${totalValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`
-    : '$3,420';
+    ? totalValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })
+    : '3,420';
 
   const displayLowBatches = products.length > 0 ? lowBatchCount : 3;
 
@@ -26,15 +23,15 @@ export default function StatsStrip({ products = [] }) {
         <div className="bg-white rounded-2xl p-3 sm:p-4 border border-artisan-border shadow-warm-sm flex flex-col justify-between hover:border-secondary/30 transition-colors">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-muted truncate">
-              {t('statsActiveBatch')}
+              Active Batch Value
             </span>
             <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-tertiary/15 text-tertiary-dark flex items-center justify-center shrink-0">
-              <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <IndianRupee className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
           </div>
           <div className="flex items-baseline gap-1 mt-1">
             <span className="font-serif font-bold text-base sm:text-2xl text-primary tracking-tight">
-              {displayValue}
+              ₹{displayValue}
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-1 text-[11px] text-emerald-700 font-medium mt-1">
@@ -47,7 +44,7 @@ export default function StatsStrip({ products = [] }) {
         <div className="bg-white rounded-2xl p-3 sm:p-4 border border-artisan-border shadow-warm-sm flex flex-col justify-between hover:border-secondary/30 transition-colors">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-muted truncate">
-              {t('statsLowBatches')}
+              Low Batches
             </span>
             <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-secondary-50 text-secondary flex items-center justify-center shrink-0">
               <AlertTriangle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -68,7 +65,7 @@ export default function StatsStrip({ products = [] }) {
         <div className="bg-white rounded-2xl p-3 sm:p-4 border border-artisan-border shadow-warm-sm flex flex-col justify-between hover:border-secondary/30 transition-colors">
           <div className="flex items-center justify-between mb-1">
             <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-neutral-muted truncate">
-              {t('statsFulfilled')}
+              Order Success Rate
             </span>
             <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -80,7 +77,7 @@ export default function StatsStrip({ products = [] }) {
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-1 text-[11px] text-neutral-muted font-medium mt-1">
-            <span>Top artisan trust tier</span>
+            <span>Trusted Artisan Badge</span>
           </div>
         </div>
 

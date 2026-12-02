@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import { 
   X, 
   Sparkles, 
@@ -14,13 +13,10 @@ import {
 import { CATEGORIES, SAMPLE_IMAGES } from '../data/mockProducts';
 
 export default function AddProductModal({ isOpen, onClose, onSave, editingProduct }) {
-  const { t, i18n } = useTranslation();
-
   const [formData, setFormData] = useState({
     name: '',
     category: 'Ceramics',
     price: '',
-    wholesalePrice: '',
     stock: '10',
     lowStockThreshold: '3',
     description: '',
@@ -40,7 +36,6 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
         name: editingProduct.name || '',
         category: editingProduct.category || 'Ceramics',
         price: editingProduct.price?.toString() || '',
-        wholesalePrice: editingProduct.wholesalePrice?.toString() || '',
         stock: editingProduct.stock?.toString() || '0',
         lowStockThreshold: editingProduct.lowStockThreshold?.toString() || '3',
         description: editingProduct.description || '',
@@ -53,7 +48,6 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
         name: '',
         category: 'Ceramics',
         price: '',
-        wholesalePrice: '',
         stock: '10',
         lowStockThreshold: '3',
         description: '',
@@ -97,7 +91,6 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
       await onSave({
         ...formData,
         price: Number(formData.price),
-        wholesalePrice: Number(formData.wholesalePrice) || 0,
         stock: Number(formData.stock),
         lowStockThreshold: Number(formData.lowStockThreshold) || 3,
       });
@@ -113,32 +106,16 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
   const handleVoiceFill = () => {
     setIsVoiceFilling(true);
 
-    const voiceSamples = {
-      en: {
-        name: "Hand-turned Terracotta Chai Cups (Set of 4)",
-        category: "Ceramics",
-        price: "32.00",
-        wholesalePrice: "19.00",
-        stock: "15",
-        lowStockThreshold: "4",
-        description: "Handcrafted unglazed terracotta cups made using ancient potter's wheel techniques, infusing tea with authentic earthy notes.",
-        craftMeta: "Pit Kiln Fire • River Ganges Clay • Sun Baked",
-        tags: "terracotta, chai cups, handmade, eco-friendly",
-      },
-      hi: {
-        name: "मिट्टी के पारंपरिक कुल्हड़ (४ का सेट)",
-        category: "Ceramics",
-        price: "24.00",
-        wholesalePrice: "15.00",
-        stock: "20",
-        lowStockThreshold: "5",
-        description: "शुद्ध नदी की मिट्टी से चाक पर बने पारंपरिक चाय कुल्हड़, बिना किसी रासायनिक पॉलिश के।",
-        craftMeta: "लकड़ी की भट्टी में पकाया हुआ • 100% प्राकृतिक मिट्टी",
-        tags: "कुल्हड़, मिट्टी, हस्तशिल्प, पर्यावरण अनुकूल",
-      }
+    const sample = {
+      name: "Hand-turned Terracotta Chai Cups (Set of 4)",
+      category: "Ceramics",
+      price: "32.00",
+      stock: "15",
+      lowStockThreshold: "4",
+      description: "Handcrafted unglazed terracotta cups made using ancient potter's wheel techniques, infusing tea with authentic earthy notes.",
+      craftMeta: "Pit Kiln Fire • River Ganges Clay • Sun Baked",
+      tags: "terracotta, chai cups, handmade, eco-friendly",
     };
-
-    const sample = voiceSamples[i18n.language] || voiceSamples.en;
 
     setTimeout(() => {
       setFormData(prev => ({
@@ -163,14 +140,14 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="font-serif font-bold text-xl sm:text-2xl text-white" id="modal-headline">
-                {editingProduct ? t('edit') : t('modalTitle')}
+                {editingProduct ? 'Edit' : 'Add Handcrafted Product'}
               </span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary text-white">
                 Heritage
               </span>
             </div>
             <p className="text-xs text-artisan-border">
-              {t('modalSubtitle')}
+              Document your creation with pride and reach conscious patrons globally.
             </p>
           </div>
 
@@ -199,7 +176,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
             className="min-h-[36px] px-3 py-1 rounded-xl bg-white hover:bg-secondary-50 text-secondary border border-secondary/30 flex items-center gap-1.5 text-xs font-bold transition-all shadow-warm-sm"
           >
             <Mic className={`w-3.5 h-3.5 ${isVoiceFilling ? 'animate-bounce text-secondary' : ''}`} />
-            <span>{isVoiceFilling ? 'Listening & Filling...' : t('micFill')}</span>
+            <span>{isVoiceFilling ? 'Listening & Filling...' : 'AI Fill Form'}</span>
           </button>
         </div>
 
@@ -209,7 +186,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
           {/* Craft Name */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-              {t('fieldCraftName')} *
+              Craft Name *
             </label>
             <input
               type="text"
@@ -234,7 +211,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-                {t('fieldCategory')}
+                Category
               </label>
               <select
                 value={formData.category}
@@ -243,7 +220,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
               >
                 {CATEGORIES.filter(c => c.id !== 'all').map((c) => (
                   <option key={c.id} value={c.id}>
-                    {t(c.labelKey)}
+                    {{ Ceramics: 'Ceramics', 'Woven Goods': 'Woven Goods', 'Block Print': 'Block Print', Textiles: 'Textiles', Woodcraft: 'Woodcraft', Metalwork: 'Metalwork' }[c.id]}
                   </option>
                 ))}
               </select>
@@ -251,7 +228,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-                {t('fieldLowStockThreshold')}
+                Low Stock Alert Threshold
               </label>
               <input
                 type="number"
@@ -263,14 +240,14 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
             </div>
           </div>
 
-          {/* Pricing: Retail & Wholesale */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Pricing */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-                {t('fieldRetailPrice')} *
+                Retail Price (₹) *
               </label>
               <div className="relative">
-                <span className="absolute left-3 top-3 text-neutral-muted text-sm font-bold">$</span>
+                <span className="absolute left-3 top-3 text-neutral-muted text-sm font-bold">₹</span>
                 <input
                   type="number"
                   step="0.50"
@@ -288,25 +265,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
 
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-                {t('fieldWholesalePrice')}
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-3 text-neutral-muted text-sm font-bold">$</span>
-                <input
-                  type="number"
-                  step="0.50"
-                  min="0"
-                  value={formData.wholesalePrice}
-                  onChange={(e) => setFormData({ ...formData, wholesalePrice: e.target.value })}
-                  placeholder="24.00"
-                  className="w-full min-h-[46px] pl-8 pr-3 rounded-xl border border-artisan-border text-sm text-neutral focus:border-secondary focus:ring-2 focus:ring-secondary/20"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-                {t('fieldStock')} *
+                Current Stock Units *
               </label>
               <input
                 type="number"
@@ -324,7 +283,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
           {/* Description */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-              {t('fieldDescription')} *
+              Story & Description *
             </label>
             <textarea
               rows={3}
@@ -341,7 +300,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
           {/* Craft Meta */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-              {t('fieldCraftMeta')}
+              Craftsmanship & Kiln / Loom Details
             </label>
             <input
               type="text"
@@ -355,7 +314,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
           {/* Tags */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-              {t('fieldTags')}
+              Tags (separated by comma)
             </label>
             <input
               type="text"
@@ -369,7 +328,7 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
           {/* Image Selection Presets & URL */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-neutral mb-1.5">
-              {t('selectSampleImage')}
+              Choose artisan preset image:
             </label>
             
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mb-3">
@@ -410,14 +369,14 @@ export default function AddProductModal({ isOpen, onClose, onSave, editingProduc
               onClick={onClose}
               className="min-h-touch px-5 py-2 rounded-xl border border-artisan-border text-neutral hover:bg-artisan-bg text-sm font-semibold transition-colors"
             >
-              {t('btnCancel')}
+              Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="min-h-touch px-6 py-2 rounded-xl bg-secondary hover:bg-secondary-dark text-white text-sm font-bold shadow-warm flex items-center gap-2 active:scale-95 transition-all"
             >
-              {submitting ? 'Saving...' : t('btnSave')}
+              {submitting ? 'Saving...' : 'Save to Catalog'}
             </button>
           </div>
 

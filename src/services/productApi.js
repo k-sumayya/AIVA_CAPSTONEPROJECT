@@ -24,14 +24,33 @@ function getStoredProducts() {
     }
     const parsed = JSON.parse(stored);
     
-    // Ensure all initial products have their up-to-date image URLs
-    const imageMap = Object.fromEntries(INITIAL_PRODUCTS.map(p => [p.id, p.imageUrl]));
-    const reconciled = parsed.map(p => {
-      if (imageMap[p.id] && p.imageUrl !== imageMap[p.id]) {
-        return { ...p, imageUrl: imageMap[p.id] };
-      }
-      return p;
-    });
+    const initialProductsById = Object.fromEntries(INITIAL_PRODUCTS.map(p => [p.id, p]));
+    const storedIds = new Set(parsed.map(p => p.id));
+    const reconciled = [
+      ...parsed.map(product => {
+        const initialProduct = initialProductsById[product.id];
+        if (!initialProduct) {
+          return {
+            ...product,
+            batchStatus: product.batchStatus || 'ACTIVE',
+            batchId: product.batchId || 'current',
+            batchName: product.batchName || 'Current Collection',
+          };
+        }
+        return {
+          ...product,
+          imageUrl: initialProduct.imageUrl,
+          batchId: product.batchId || initialProduct.batchId,
+          batchName: product.batchName || initialProduct.batchName,
+          batchStatus: product.batchStatus || initialProduct.batchStatus,
+          launchedAt: product.launchedAt || initialProduct.launchedAt,
+          archivedAt: product.archivedAt ?? initialProduct.archivedAt,
+          batchUnitsSold: product.batchUnitsSold ?? initialProduct.batchUnitsSold,
+          batchStockLeft: product.batchStockLeft ?? initialProduct.batchStockLeft,
+        };
+      }),
+      ...INITIAL_PRODUCTS.filter(product => !storedIds.has(product.id)),
+    ];
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(reconciled));
     return reconciled;
@@ -63,13 +82,17 @@ function computeStatus(stock, threshold = 4) {
  * Supports optional search, category, and sorting
  */
 export async function getProducts(options = {}) {
-  const { search = '', category = 'all', sort = 'newest' } = options;
+  const { search = '', category = 'all', sort = 'newest', batch = 'ACTIVE' } = options;
 
   if (USE_MOCK) {
     // Simulate real network latency (300ms)
     await new Promise((res) => setTimeout(res, 250));
 
     let products = [...getStoredProducts()];
+
+    products = products.filter(product =>
+      (product.batchStatus || 'ACTIVE') === batch
+    );
 
     // Filter by category
     if (category && category !== 'all') {
@@ -116,6 +139,7 @@ export async function getProducts(options = {}) {
   if (category && category !== 'all') params.append('category', category);
   if (search) params.append('search', search);
   if (sort) params.append('sort', sort);
+  if (batch) params.append('batchStatus', batch);
 
   const res = await fetch(`${BASE_URL}/products?${params.toString()}`);
   if (!res.ok) {
@@ -168,6 +192,11 @@ export async function createProduct(productData) {
       craftMeta: productData.craftMeta || 'Handcrafted in Artisan Guild Workshop',
       status: computeStatus(stockNumber, thresholdNumber),
       createdAt: new Date().toISOString(),
+      batchId: 'current',
+      batchName: 'Current Collection',
+      batchStatus: 'ACTIVE',
+      launchedAt: new Date().toISOString(),
+      archivedAt: null,
       favorite: false
     };
 

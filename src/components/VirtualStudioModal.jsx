@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Sparkles, X, Wand2, Download, Check, Layers, Image as ImageIcon } from 'lucide-react';
 
 export default function VirtualStudioModal({ isOpen, onClose, product }) {
-  const { t } = useTranslation();
   const [selectedStudioStyle, setSelectedStudioStyle] = useState('warm-heritage');
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedSuccess, setGeneratedSuccess] = useState(false);

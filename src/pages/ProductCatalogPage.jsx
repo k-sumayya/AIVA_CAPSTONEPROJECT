@@ -1,16 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Plus, Sparkles, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 
-import AppBar from '../components/AppBar';
 import SearchBar from '../components/SearchBar';
 import CategoryChips from '../components/CategoryChips';
 import StatsStrip from '../components/StatsStrip';
 import ProductGrid from '../components/ProductGrid';
 import StudioNote from '../components/StudioNote';
-import BottomNav from '../components/BottomNav';
 import AddProductModal from '../components/AddProductModal';
-import VirtualStudioModal from '../components/VirtualStudioModal';
 import Toast from '../components/Toast';
 
 import {
@@ -24,8 +20,6 @@ import {
 } from '../services/productApi';
 
 export default function ProductCatalogPage() {
-  const { t } = useTranslation();
-
   // State
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -35,15 +29,42 @@ export default function ProductCatalogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
+  const [batchView, setBatchView] = useState('ACTIVE');
+  const [batchYear, setBatchYear] = useState('all');
+  const [batchMonth, setBatchMonth] = useState('all');
 
   // Modals & Navigation
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
-  const [virtualStudioProduct, setVirtualStudioProduct] = useState(null);
-  const [activeNavTab, setActiveNavTab] = useState('products');
 
   // Toast feedback
   const [toast, setToast] = useState({ message: '', type: 'success' });
+
+  const batchYears = [...new Set(products.map(product =>
+    new Date(product.launchedAt || product.createdAt).getFullYear()
+  ))].sort((a, b) => b - a);
+  const batchMonths = [...new Set(products
+    .filter(product => batchYear === 'all' ||
+      new Date(product.launchedAt || product.createdAt).getFullYear() === Number(batchYear))
+    .map(product => new Date(product.launchedAt || product.createdAt).getMonth())
+  )].sort((a, b) => a - b);
+  const visibleProducts = batchView === 'FINISHED'
+    ? products.filter(product => {
+        const launchedAt = new Date(product.launchedAt || product.createdAt);
+        return (batchYear === 'all' || launchedAt.getFullYear() === Number(batchYear)) &&
+          (batchMonth === 'all' || launchedAt.getMonth() === Number(batchMonth));
+      })
+    : products;
+
+  useEffect(() => {
+    if (batchView !== 'FINISHED') return;
+    if (batchYear !== 'all' && !batchYears.includes(Number(batchYear))) {
+      setBatchYear('all');
+      setBatchMonth('all');
+    } else if (batchMonth !== 'all' && !batchMonths.includes(Number(batchMonth))) {
+      setBatchMonth('all');
+    }
+  }, [batchView, batchYear, batchMonth, products]);
 
   // Fetch products from the service layer
   const fetchProducts = useCallback(async () => {
@@ -54,6 +75,7 @@ export default function ProductCatalogPage() {
         search: searchQuery,
         category: activeCategory,
         sort: sortBy,
+        batch: batchView,
       });
       setProducts(data);
     } catch (err) {
@@ -62,7 +84,7 @@ export default function ProductCatalogPage() {
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, activeCategory, sortBy]);
+  }, [searchQuery, activeCategory, sortBy, batchView]);
 
   useEffect(() => {
     fetchProducts();
@@ -89,7 +111,7 @@ export default function ProductCatalogPage() {
     );
 
     setToast({
-      message: t('toastStockUpdated', { name: targetName, stock: newStock }),
+      message: `Stock for "${targetName}" updated to ${newStock}`,
       type: 'success'
     });
 
@@ -132,7 +154,7 @@ export default function ProductCatalogPage() {
         const created = await createProduct(productData);
         setProducts(prev => [created, ...prev]);
         setToast({
-          message: t('toastProductAdded', { name: created.name }),
+          message: `"${created.name}" added to your catalog`,
           type: 'success'
         });
       }
@@ -150,7 +172,7 @@ export default function ProductCatalogPage() {
 
     const previousProducts = [...products];
     setProducts(prev => prev.filter(p => p.id !== productId));
-    setToast({ message: t('toastProductDeleted'), type: 'success' });
+    setToast({ message: 'Product removed from catalog', type: 'success' });
 
     try {
       await deleteProduct(productId);
@@ -173,14 +195,6 @@ export default function ProductCatalogPage() {
     setIsAddModalOpen(true);
   };
 
-  // Notification click simulation
-  const handleNotificationClick = () => {
-    setToast({
-      message: 'New wholesale request from Craft Emporium Berlin for 25 Terracotta Mugs!',
-      type: 'success'
-    });
-  };
-
   // Reset to initial mock dataset
   const handleResetData = () => {
     resetMockData();
@@ -191,9 +205,6 @@ export default function ProductCatalogPage() {
   return (
     <div className="min-h-screen bg-artisan-bg text-neutral flex flex-col font-sans selection:bg-secondary-100 selection:text-secondary-dark pb-24">
       
-      {/* 1. Top App Bar */}
-      <AppBar onNotificationClick={handleNotificationClick} />
-
       {/* Main Container: Mobile-first 390px, responsive up to 7xl desktop */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6 sm:space-y-8">
         
@@ -202,15 +213,12 @@ export default function ProductCatalogPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="font-serif font-bold text-2xl sm:text-4xl text-primary tracking-tight">
-                {t('products')}
+                Products
               </h1>
               <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary-50 text-secondary border border-secondary/20">
                 Live Inventory
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-neutral-muted mt-1 font-medium">
-              {t('catalogSubtitle', { count: products.length })}
-            </p>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -218,11 +226,11 @@ export default function ProductCatalogPage() {
             <button
               type="button"
               onClick={handleResetData}
-              title="Reset mock data to default 6 items"
+              title="Refresh product catalog"
               className="min-h-touch px-3 py-2 rounded-xl bg-white hover:bg-artisan-surface text-neutral-muted border border-artisan-border text-xs font-medium flex items-center gap-1.5 transition-colors shadow-warm-sm"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Reset Mock</span>
+              <span className="hidden md:inline">Refresh</span>
             </button>
 
             {/* "+ Add Product" CTA with terracotta token, large touch target */}
@@ -233,7 +241,7 @@ export default function ProductCatalogPage() {
               aria-label="Add new craft product"
             >
               <Plus className="w-5 h-5 stroke-[2.5]" />
-              <span>{t('addProduct')}</span>
+              <span>Add Product</span>
             </button>
           </div>
         </section>
@@ -257,23 +265,88 @@ export default function ProductCatalogPage() {
           />
         </section>
 
+        <section aria-label="Product batch" className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-neutral">Product batches</h2>
+          <div className="inline-flex w-fit rounded-xl border border-artisan-border bg-white p-1 shadow-warm-sm" role="group" aria-label="Choose product batch">
+            {[
+              { value: 'ACTIVE', label: 'Current Batch' },
+              { value: 'FINISHED', label: 'Old Batches' },
+            ].map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => {
+                  setBatchView(value);
+                  setBatchYear('all');
+                  setBatchMonth('all');
+                }}
+                aria-pressed={batchView === value}
+                className={`min-h-[40px] rounded-lg px-4 text-sm font-semibold transition-colors ${
+                  batchView === value
+                    ? 'bg-secondary text-white shadow-warm-sm'
+                    : 'text-neutral-muted hover:bg-artisan-surface'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {batchView === 'FINISHED' && (
+          <section aria-label="Filter old batches by launch date" className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-neutral">View old batches by launch date</h2>
+            <div className="flex flex-wrap gap-3">
+              <label className="flex flex-col gap-1 text-xs font-medium text-neutral-muted">
+                Year
+                <select
+                  value={batchYear}
+                  onChange={event => {
+                    setBatchYear(event.target.value);
+                    setBatchMonth('all');
+                  }}
+                  className="min-h-[40px] min-w-36 rounded-xl border border-artisan-border bg-white px-3 text-sm text-neutral"
+                >
+                  <option value="all">All years</option>
+                  {batchYears.map(year => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-medium text-neutral-muted">
+                Month
+                <select
+                  value={batchMonth}
+                  onChange={event => setBatchMonth(event.target.value)}
+                  className="min-h-[40px] min-w-36 rounded-xl border border-artisan-border bg-white px-3 text-sm text-neutral"
+                >
+                  <option value="all">All months</option>
+                  {batchMonths.map(month => (
+                    <option key={month} value={month}>
+                      {new Date(2000, month).toLocaleDateString('en-IN', { month: 'long' })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </section>
+        )}
+
         {/* 5. Stats Strip (3 tiles) */}
         <section aria-label="Inventory Overview">
-          <StatsStrip products={products} />
+          <StatsStrip products={visibleProducts} />
         </section>
 
         {/* 6. Product List / Responsive Grid */}
         <section aria-label="Product Grid">
           <ProductGrid
-            products={products}
+            products={visibleProducts}
             loading={loading}
             error={error}
+            batchView={batchView}
             sort={sortBy}
             onSortChange={setSortBy}
             onStockChange={handleStockChange}
             onEdit={handleEditClick}
             onDelete={handleDeleteProduct}
-            onOpenVirtualStudio={setVirtualStudioProduct}
             onToggleFavorite={handleToggleFavorite}
             onAddProductClick={handleAddClick}
             onRetry={fetchProducts}
@@ -287,20 +360,6 @@ export default function ProductCatalogPage() {
 
       </main>
 
-      {/* 8. Fixed Bottom Navigation Bar */}
-      <BottomNav
-        activeTab={activeNavTab}
-        onTabChange={(tab) => {
-          setActiveNavTab(tab);
-          if (tab === 'assistant') {
-            setToast({
-              message: 'AIVA AI Voice Assistant is ready to help record inventory and price suggestions.',
-              type: 'success'
-            });
-          }
-        }}
-      />
-
       {/* Modals & Popovers */}
       <AddProductModal
         isOpen={isAddModalOpen}
@@ -310,12 +369,6 @@ export default function ProductCatalogPage() {
         }}
         onSave={handleSaveProduct}
         editingProduct={editingProduct}
-      />
-
-      <VirtualStudioModal
-        isOpen={!!virtualStudioProduct}
-        onClose={() => setVirtualStudioProduct(null)}
-        product={virtualStudioProduct}
       />
 
       {/* Toast Notification */}

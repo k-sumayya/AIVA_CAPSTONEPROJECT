@@ -1,10 +1,8 @@
 import React, { useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CATEGORIES } from '../data/mockProducts';
 
 export default function CategoryChips({ activeCategory, onSelectCategory }) {
-  const { t } = useTranslation();
   const scrollContainerRef = useRef(null);
 
   const scroll = (direction) => {
@@ -48,7 +46,15 @@ export default function CategoryChips({ activeCategory, onSelectCategory }) {
                   : 'bg-white text-neutral-muted hover:text-neutral hover:bg-artisan-surface/70 border border-artisan-border shadow-warm-sm'
               }`}
             >
-              {t(cat.labelKey)}
+              {{
+                all: 'All Crafts',
+                Ceramics: 'Ceramics',
+                'Woven Goods': 'Woven Goods',
+                'Block Print': 'Block Print',
+                Textiles: 'Textiles',
+                Woodcraft: 'Woodcraft',
+                Metalwork: 'Metalwork',
+              }[cat.id]}
             </button>
           );
         })}
