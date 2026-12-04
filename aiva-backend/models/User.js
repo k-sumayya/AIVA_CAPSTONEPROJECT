@@ -31,6 +31,24 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: 'en',
     },
+    studioName: {
+      type: String,
+      default: 'Kala Clay & Textiles',
+      trim: true,
+    },
+    craftSpecialty: {
+      type: String,
+      default: 'Pottery & Handloom Weaving',
+      trim: true,
+    },
+    profilePhoto: {
+      type: String,
+      default: '',
+    },
+    isVerified: {
+      type: Boolean,
+      default: false,
+    },
     accountType: {
       type: String,
       enum: ['seller'],

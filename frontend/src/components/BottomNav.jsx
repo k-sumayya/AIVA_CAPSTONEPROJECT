@@ -27,7 +27,7 @@ export default function BottomNav({ t = {}, activeTab, onSelectTab }) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#EFE9DE] px-4 py-2 sm:py-3 transition-all">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-t border-[#EFE9DE] px-4 py-2 sm:py-3 transition-all">
       <div className="max-w-md mx-auto flex items-center justify-around">
         {tabs.map((tab) => {
           const Icon = tab.icon;

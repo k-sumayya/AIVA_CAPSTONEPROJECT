@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X, UserCheck, Camera } from 'lucide-react';
+import { X, UserCheck, Camera, ShieldCheck } from 'lucide-react';
+import { uploadImagesToCloud } from '../utils/uploadImage';
 
 /**
  * EditProfileModal Component
- * Lets the artisan update their profile photo, display name, studio name, and craft specialty.
+ * Lets the artisan update their profile photo, display name, studio name, and craft specialty,
+ * or open Seller Verification.
  */
 export default function EditProfileModal({
   isOpen,
@@ -12,12 +14,15 @@ export default function EditProfileModal({
   studioName,
   craftSpecialty,
   profilePhoto,
+  verificationStatus,
+  onOpenVerification,
   onSaveProfile,
 }) {
   const [name, setName] = useState(artisanName);
   const [studio, setStudio] = useState(studioName);
   const [specialty, setSpecialty] = useState(craftSpecialty);
   const [photoPreview, setPhotoPreview] = useState(profilePhoto);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -30,10 +35,19 @@ export default function EditProfileModal({
 
   if (!isOpen) return null;
 
-  const handlePhotoChange = (e) => {
+  const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setPhotoPreview(URL.createObjectURL(file));
+    setIsUploadingPhoto(true);
+    try {
+      const urls = await uploadImagesToCloud([file]);
+      if (urls[0]) setPhotoPreview(urls[0]);
+    } catch (err) {
+      console.error('Profile photo upload error:', err);
+    } finally {
+      setIsUploadingPhoto(false);
+      e.target.value = '';
+    }
   };
 
   const handleSubmit = (e) => {
@@ -87,10 +101,11 @@ export default function EditProfileModal({
             />
             <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#EFE9DE] hover:border-[#A8422B] text-xs font-semibold text-[#1F2429] transition-colors">
               <Camera className="w-3.5 h-3.5 text-[#A8422B]" />
-              <span>Update Profile Photo</span>
+              <span>{isUploadingPhoto ? 'Uploading...' : 'Update Profile Photo'}</span>
               <input
                 type="file"
                 accept="image/*"
+                disabled={isUploadingPhoto}
                 onChange={handlePhotoChange}
                 className="hidden"
               />
@@ -134,6 +149,29 @@ export default function EditProfileModal({
               placeholder="e.g. Pottery & Handloom Weaving"
               className="w-full px-4 py-2.5 rounded-xl border border-[#EFE9DE] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#A8422B]/30"
             />
+          </div>
+
+          {/* Seller Verification Shortcut inside Edit Profile */}
+          <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-[#EFE9DE]">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#A8422B]" />
+              <div>
+                <p className="text-xs font-semibold text-[#1F2429]">Seller Verification</p>
+                <p className="text-[11px] text-[#7B776F]">
+                  {verificationStatus ? `Status: ${verificationStatus}` : 'Get the Verified Maker badge'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenVerification && onOpenVerification();
+              }}
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#142234] hover:bg-[#1B2F49] text-white transition-colors"
+            >
+              {verificationStatus ? 'View Status' : 'Apply for Verification'}
+            </button>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#EFE9DE]">

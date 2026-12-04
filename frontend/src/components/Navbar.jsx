@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Bell, Heart, MessageSquareText, UserPen, LayoutGrid, Package, Sparkles, SlidersHorizontal, LogOut } from 'lucide-react';
+import { Search, Bell, Heart, MessageSquareText, UserPen, LayoutGrid, Package, Sparkles, SlidersHorizontal, LogOut, Check } from 'lucide-react';
 
 /**
  * Navbar Component
@@ -7,8 +7,10 @@ import { Search, Bell, Heart, MessageSquareText, UserPen, LayoutGrid, Package, S
  */
 export default function Navbar({
   t = {},
+  activeNav = 'dashboard',
   artisanName = 'Clara',
   studioName = 'Craft Heritage Studio',
+  isVerified = false,
   profilePhoto = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
   searchQuery = '',
   onSearchChange,
@@ -24,14 +26,110 @@ export default function Navbar({
 }) {
   // State to track if the search bar is expanded
   const [searchOpen, setSearchOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const isDemoMode = sessionStorage.getItem('aiva_demo_seller') === 'true';
+
+  const [notifications, setNotifications] = useState(() => {
+    if (!isDemoMode) return [];
+    const defaultNotifs = [
+      {
+        id: 1,
+        title: 'Low Stock Alert',
+        desc: 'Speckled Terracotta Mug has only 2 left in stock.',
+        time: '15m ago',
+        unread: true,
+      },
+      {
+        id: 2,
+        title: 'New Order #1084',
+        desc: 'Maya Lin ordered 1x Speckled Terracotta Mug.',
+        time: '2h ago',
+        unread: true,
+      },
+    ];
+    try {
+      const saved = localStorage.getItem('aiva_demo_notifications');
+      return saved ? JSON.parse(saved) : defaultNotifs;
+    } catch {
+      return defaultNotifs;
+    }
+  });
+
+  const formatTime = (createdAt) => {
+    if (!createdAt) return '';
+    const diffMs = Date.now() - new Date(createdAt).getTime();
+    const mins = Math.max(1, Math.round(diffMs / 60000));
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.round(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.round(hours / 24);
+    return `${days}d ago`;
+  };
+
+  const loadLiveNotifications = async () => {
+    try {
+      const res = await fetch('/api/notifications', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      setNotifications(
+        (data.notifications || []).map((item) => ({
+          id: item.id,
+          title: item.title,
+          desc: item.desc,
+          unread: item.unread,
+          time: formatTime(item.createdAt),
+        }))
+      );
+    } catch {
+      // Leave the current list if the API is unreachable
+    }
+  };
+
+  useEffect(() => {
+    if (!isDemoMode) return;
+    try {
+      localStorage.setItem('aiva_demo_notifications', JSON.stringify(notifications));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [notifications, isDemoMode]);
+
+  useEffect(() => {
+    if (isDemoMode) return;
+    loadLiveNotifications();
+  }, [isDemoMode]);
+
+  const markNotificationRead = (id) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)));
+    if (isDemoMode) return;
+    fetch(`/api/notifications/${id}/read`, {
+      method: 'PATCH',
+      credentials: 'include',
+    }).catch(() => {});
+  };
+
+  const markAllNotificationsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    if (isDemoMode) return;
+    fetch('/api/notifications/read-all', {
+      method: 'PATCH',
+      credentials: 'include',
+    }).catch(() => {});
+  };
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileRef = useRef(null);
+  const notifRef = useRef(null);
 
-  // Close profile dropdown when clicking outside
+  const unreadNotifCount = notifications.filter((n) => n.unread).length;
+
+  // Close profile and notifications dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setProfileMenuOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotificationsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -42,11 +140,16 @@ export default function Navbar({
     <header className="w-full bg-[#142234] text-white border-b border-white/10 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 py-3 transition-colors">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         
-        {/* Brand Logo & Name */}
-        <div className="flex items-center gap-3">
-          {/* 8-Petal Terracotta Flower Emblem */}
+        {/* Brand Logo & Name (clickable to open Dashboard) */}
+        <button
+          type="button"
+          onClick={() => onNavigate && onNavigate('dashboard')}
+          className="flex items-center gap-3 text-left cursor-pointer focus:outline-none group"
+          title="Go to Dashboard"
+        >
+          {/* 8-Petal Terracotta Flower Emblem with gentle hover rotation */}
           <svg
-            className="w-10 h-10 shrink-0"
+            className="w-10 h-10 shrink-0 transition-transform duration-500 group-hover:rotate-45"
             viewBox="0 0 100 100"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -89,7 +192,33 @@ export default function Navbar({
               {studioName}
             </p>
           </div>
-        </div>
+        </button>
+
+        {/* Center Navigation Links (Desktop) */}
+        <nav className="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
+          {[
+            { id: 'dashboard', label: t.dashboard || 'Dashboard' },
+            { id: 'products', label: t.products || 'Products' },
+            { id: 'assistant', label: t.aiAssistant || 'AI Assistant' },
+          ].map((item) => {
+            const isActive = activeNav === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigate && onNavigate(item.id)}
+                className={`relative py-1.5 text-sm font-medium transition-colors ${
+                  isActive ? 'text-white' : 'text-stone-300 hover:text-white'
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <span className="absolute left-0 right-0 -bottom-1 h-0.5 rounded-full bg-[#E06C42]" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
         {/* Right Action Icons: Search, Notifications, Profile Avatar */}
         <div className="flex items-center gap-3">
@@ -210,20 +339,90 @@ export default function Navbar({
             </span>
           </div>
 
-          {/* Notifications with counter badge */}
-          <div className="relative group">
-            <button
-              className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-stone-200 transition-colors"
-            >
-              <Bell className="w-4 h-4" />
-              {/* Badge showing "2" alerts */}
-              <span className="absolute top-1.5 right-1.5 bg-[#A8422B] text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
-                2
-              </span>
-            </button>
-            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 px-2.5 py-1 rounded-md bg-[#222326] text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md z-50">
-              {t.notifications || 'Notifications'}
-            </span>
+          {/* Notifications with counter badge & dropdown */}
+          <div className="relative" ref={notifRef}>
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotificationsOpen((prev) => {
+                    const next = !prev;
+                    if (next && !isDemoMode) loadLiveNotifications();
+                    return next;
+                  });
+                  setProfileMenuOpen(false);
+                }}
+                className="w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center text-stone-200 transition-transform duration-200 group-hover:scale-105"
+              >
+                <Bell className="w-4 h-4 transition-transform duration-300 group-hover:-rotate-12" />
+                {unreadNotifCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 bg-[#A8422B] text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                    {unreadNotifCount}
+                  </span>
+                )}
+              </button>
+              {!notificationsOpen && (
+                <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-full mt-2 px-2.5 py-1 rounded-md bg-[#222326] text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md z-50">
+                  {t.notifications || 'Notifications'}
+                </span>
+              )}
+            </div>
+
+            {notificationsOpen && (
+              <div className="absolute right-0 top-full mt-2.5 w-80 bg-white rounded-2xl border border-[#EFE9DE] shadow-xl py-2 text-[#1F2429] z-50">
+                <div className="px-4 py-2.5 border-b border-[#FAF5EC] flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#1F2429]">
+                    {t.notifications || 'Notifications'}
+                  </span>
+                  {unreadNotifCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllNotificationsRead}
+                      className="text-[11px] font-semibold text-[#A8422B] hover:underline"
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-64 overflow-y-auto divide-y divide-[#FAF5EC]">
+                  {notifications.length === 0 && (
+                    <p className="px-4 py-6 text-xs text-[#7B776F] text-center">
+                      {t.noNotifications || 'No studio alerts yet.'}
+                    </p>
+                  )}
+                  {notifications.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => markNotificationRead(item.id)}
+                      className={`w-full text-left px-4 py-3 hover:bg-[#FAF7F2] transition-colors flex items-start gap-2.5 ${
+                        item.unread ? 'bg-[#FAF0EC]/40' : ''
+                      }`}
+                    >
+                      <span
+                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                          item.unread ? 'bg-[#A8422B]' : 'bg-stone-300'
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-semibold text-[#1F2429] truncate">
+                            {item.title}
+                          </p>
+                          <span className="text-[10px] text-[#8A857C] shrink-0">
+                            {item.time}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#6F6B63] mt-0.5 leading-snug">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Artisan Profile Avatar & Dropdown Menu */}
@@ -239,23 +438,39 @@ export default function Navbar({
                   alt={`${artisanName} - Artisan`}
                   className="w-9 h-9 rounded-full object-cover border-2 border-white/80 shadow-sm ring-1 ring-white/20"
                 />
-                {/* Online status indicator dot */}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
+                {/* Bottom-right Verified Business tick badge OR online dot */}
+                {isVerified ? (
+                  <span
+                    className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-emerald-500 border-2 border-[#142234] rounded-full flex items-center justify-center shadow-sm"
+                    title="Verified Business"
+                  >
+                    <Check className="w-2.5 h-2.5 text-white stroke-[3]" />
+                  </span>
+                ) : (
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
+                )}
               </button>
 
               {!profileMenuOpen && (
                 <span className="pointer-events-none absolute right-0 top-full mt-2 px-2.5 py-1 rounded-md bg-[#222326] text-white text-[11px] font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md z-50">
-                  {t.myProfile || 'My Profile'}
+                  {isVerified ? (t.verifiedBusiness || 'Verified Business') : (t.myProfile || 'My Profile')}
                 </span>
               )}
             </div>
 
             {/* Profile Dropdown Menu */}
             {profileMenuOpen && (
-              <div className="absolute right-0 top-full mt-2.5 w-52 bg-white rounded-2xl border border-[#EFE9DE] shadow-xl py-2 text-[#1F2429] z-50">
-                <div className="px-4 py-2 border-b border-[#FAF5EC]">
-                  <p className="text-xs font-semibold text-[#1F2429] truncate">{artisanName}</p>
-                  <p className="text-[11px] text-[#7B776F] truncate">{studioName}</p>
+              <div className="absolute right-0 top-full mt-2.5 w-56 bg-white rounded-2xl border border-[#EFE9DE] shadow-xl py-2 text-[#1F2429] z-50">
+                <div className="px-4 py-2.5 border-b border-[#FAF5EC] flex items-center gap-2.5">
+                  <img
+                    src={profilePhoto}
+                    alt={`${artisanName} - Artisan`}
+                    className="w-9 h-9 rounded-full object-cover border border-[#EFE9DE] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#1F2429] truncate">{artisanName}</p>
+                    <p className="text-[11px] text-[#7B776F] truncate">{studioName}</p>
+                  </div>
                 </div>
 
                 <button
@@ -267,7 +482,7 @@ export default function Navbar({
                   className="w-full px-4 py-2 text-left text-xs font-medium hover:bg-[#FAF7F2] flex items-center gap-2.5 transition-colors"
                 >
                   <UserPen className="w-4 h-4 text-[#A8422B]" />
-                  <span>Edit Profile</span>
+                  <span>{t.editProfile || 'Edit Profile'}</span>
                 </button>
 
                 <button
@@ -329,7 +544,7 @@ export default function Navbar({
                   className="w-full px-4 py-2 text-left text-xs font-semibold text-[#A8422B] hover:bg-[#FAF0EC] flex items-center gap-2.5 transition-colors"
                 >
                   <LogOut className="w-4 h-4 text-[#A8422B]" />
-                  <span>Logout</span>
+                  <span>{t.logout || 'Logout'}</span>
                 </button>
               </div>
             )}

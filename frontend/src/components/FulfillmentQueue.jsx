@@ -34,7 +34,7 @@ export default function FulfillmentQueue({ t = {}, isLabelPrinted, onPrintLabel,
       <div className="space-y-3">
         
         {/* ORDER 1: #1084 • Maya Lin (Awaiting Pack) */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EFE9DE] shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#E5DDD0] transition-colors">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EFE9DE] shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#E5DDD0] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
           
           <div className="flex items-start gap-3.5">
             {/* Terracotta Package Icon */}
@@ -86,7 +86,7 @@ export default function FulfillmentQueue({ t = {}, isLabelPrinted, onPrintLabel,
         </div>
 
         {/* ORDER 2: #1083 • Julian Vance (Courier Dispatched) */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EFE9DE] shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#E5DDD0] transition-colors">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EFE9DE] shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#E5DDD0] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
           
           <div className="flex items-start gap-3.5">
             {/* Gray Truck Icon */}
@@ -125,7 +125,7 @@ export default function FulfillmentQueue({ t = {}, isLabelPrinted, onPrintLabel,
         </div>
 
         {/* ORDER 3: #1082 • Elena Ward (Delivered & Review) */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EFE9DE] shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#E5DDD0] transition-colors">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#EFE9DE] shadow-[0_2px_8px_rgba(0,0,0,0.02)] flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#E5DDD0] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
           
           <div className="flex items-start gap-3.5">
             {/* Gray Checkmark Icon */}

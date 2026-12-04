@@ -5,6 +5,12 @@ const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const authRoutes = require('./routes/auth');
+const dashboardRoutes = require('./routes/dashboard');
+const productRoutes = require('./routes/products');
+const supportRoutes = require('./routes/support');
+const uploadRoutes = require('./routes/upload');
+const verificationRoutes = require('./routes/verification');
+const notificationRoutes = require('./routes/notifications');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -14,13 +20,19 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: process.env.CLIENT_URL || ['http://localhost:3000', 'http://localhost:5173'],
     credentials: true, // Allow HTTP-only cookies to be sent
   })
 );
 
 // Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/support', supportRoutes);
+app.use('/api/upload', uploadRoutes);
+app.use('/api/verification', verificationRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

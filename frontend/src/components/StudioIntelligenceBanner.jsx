@@ -7,10 +7,10 @@ import { Lightbulb, ArrowRight, Activity } from 'lucide-react';
  */
 export default function StudioIntelligenceBanner({ t = {}, onForecastClick }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-[#142234] text-white p-5 sm:p-6 shadow-md border border-[#1E324D]">
+    <div className="relative overflow-hidden rounded-2xl bg-[#142234] text-white p-5 sm:p-6 shadow-md border border-[#1E324D] animate-fade-up hover:shadow-lg transition-shadow duration-300">
       
-      {/* Decorative subtle background radial glow */}
-      <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[#233B5D]/40 rounded-full blur-3xl pointer-events-none" />
+      {/* Decorative subtle floating background radial glow */}
+      <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[#233B5D]/40 rounded-full blur-3xl pointer-events-none animate-float-slow" />
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         
