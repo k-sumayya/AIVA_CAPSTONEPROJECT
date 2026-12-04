@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const verifyToken = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -70,6 +71,7 @@ router.post('/signup', async (req, res) => {
         email: user.email,
         phone: user.phone,
         language: user.language,
+        isVerified: Boolean(user.isVerified),
         accountType: user.accountType,
       },
     });
@@ -112,6 +114,7 @@ router.post('/signin', async (req, res) => {
         email: user.email,
         phone: user.phone,
         language: user.language,
+        isVerified: Boolean(user.isVerified),
         accountType: user.accountType,
       },
     });
@@ -129,6 +132,33 @@ router.post('/logout', (req, res) => {
     secure: process.env.NODE_ENV === 'production',
   });
   res.json({ message: 'Logged out successfully.' });
+});
+
+// GET /api/auth/me — Verify active session cookie & return current seller
+router.get('/me', verifyToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId).select('-password');
+    if (!user) {
+      return res.status(401).json({ message: 'User not found.' });
+    }
+    res.json({
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        phone: user.phone,
+        language: user.language,
+        studioName: user.studioName,
+        craftSpecialty: user.craftSpecialty,
+        profilePhoto: user.profilePhoto,
+        isVerified: Boolean(user.isVerified),
+        accountType: user.accountType,
+      },
+    });
+  } catch (err) {
+    console.error('Auth /me error:', err);
+    res.status(500).json({ message: 'Server error verifying session.' });
+  }
 });
 
 // GET /api/auth/google — Start Google OAuth login
